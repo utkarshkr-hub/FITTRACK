@@ -13,7 +13,7 @@ const loginMessage = document.getElementById("loginMessage");
 loginForm.addEventListener("submit", (event) => {
   event.preventDefault();
 
-  const email = document.getElementById("loginEmail").value.trim();
+  const email = document.getElementById("loginEmail").value.trim().toLowerCase();
   const password = document.getElementById("loginPassword").value;
 
   if (!email || !password) {
@@ -21,18 +21,29 @@ loginForm.addEventListener("submit", (event) => {
     return;
   }
 
+  if (!isValidEmail(email)) {
+    showLoginMessage("Please enter a valid email address (e.g., name@gmail.com).", "error");
+    return;
+  }
+
+  if (!isStrongPassword(password)) {
+    showLoginMessage(
+      "Password must be at least 8 characters with uppercase, lowercase, number, and special character.",
+      "error"
+    );
+    return;
+  }
+
   const savedUser = JSON.parse(localStorage.getItem("fittrack_user"));
 
-  if (savedUser && savedUser.email === email) {
-    if (savedUser.password !== password) {
-      showLoginMessage("Incorrect password. Please try again.", "error");
-      return;
-    }
-  } else {
-    // Create a display name from email if user hasn't signed up yet
-    const namePart = email.split("@")[0];
-    const formattedName = namePart.charAt(0).toUpperCase() + namePart.slice(1);
-    localStorage.setItem("fittrack_user", JSON.stringify({ fullName: formattedName, email }));
+  if (!savedUser || savedUser.email !== email) {
+    showLoginMessage("No account found with this email. Please create an account first.", "error");
+    return;
+  }
+
+  if (savedUser.password !== password) {
+    showLoginMessage("Incorrect password. Please try again.", "error");
+    return;
   }
 
   localStorage.setItem("fittrack_logged_in", "true");

@@ -14,7 +14,7 @@ signupForm.addEventListener("submit", (event) => {
   event.preventDefault();
 
   const fullName = document.getElementById("fullName").value.trim();
-  const email = document.getElementById("email").value.trim();
+  const email = document.getElementById("email").value.trim().toLowerCase();
   const password = document.getElementById("password").value;
   const confirmPassword = document.getElementById("confirmPassword").value;
   const termsChecked = document.getElementById("terms").checked;
@@ -24,8 +24,16 @@ signupForm.addEventListener("submit", (event) => {
     return;
   }
 
-  if (password.length < 6) {
-    showMessage("Password must be at least 6 characters long.", "error");
+  if (!isValidEmail(email)) {
+    showMessage("Please enter a valid email address (e.g., name@gmail.com).", "error");
+    return;
+  }
+
+  if (!isStrongPassword(password)) {
+    showMessage(
+      "Password must be at least 8 characters with uppercase, lowercase, number, and special character.",
+      "error"
+    );
     return;
   }
 
@@ -39,7 +47,6 @@ signupForm.addEventListener("submit", (event) => {
     return;
   }
 
-  // Save user info in browser storage for Phase 1
   const userData = { fullName, email, password };
   localStorage.setItem("fittrack_user", JSON.stringify(userData));
   localStorage.setItem("fittrack_logged_in", "true");
